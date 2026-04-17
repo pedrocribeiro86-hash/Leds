@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Painel LED</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: black;
+            color: white;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            text-align: center;
+            margin: 0;
+            padding: 12px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .led-container {
+            max-width: 1400px;
+            width: 100%;
+            background: #0a0a0a;
+            border-radius: 28px;
+            padding: 16px 20px 20px 20px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.05);
+            border: 1px solid #2a2a2a;
+        }
+
+        .input-group {
+            background: #111;
+            border-radius: 48px;
+            padding: 6px 12px;
+            margin-bottom: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid #2c2c2c;
+        }
+
+        #textInput {
+            flex: 3;
+            min-width: 180px;
+            background: #1e1e1e;
+            border: 1px solid #3a3a3a;
+            color: #ffde9c;
+            padding: 12px 16px;
+            font-size: 1rem;
+            border-radius: 60px;
+            outline: none;
+            transition: all 0.2s;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+
+        #textInput:focus {
+            border-color: #f0b27a;
+            box-shadow: 0 0 0 2px rgba(240,178,122,0.3);
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            background: #0f0f0f;
+            padding: 10px 16px;
+            border-radius: 60px;
+        }
+
+        .control-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #1a1a1a;
+            padding: 5px 14px;
+            border-radius: 40px;
+        }
+
+        .control-item label {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #ddd;
+        }
+
+        select, button {
+            padding: 8px 14px;
+            font-size: 0.9rem;
+            border-radius: 40px;
+            border: none;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.15s linear;
+            background: #2c2c2c;
+            color: white;
+        }
+
+        select {
+            background: #242424;
+            border: 1px solid #3f3f3f;
+        }
+
+        button {
+            background: #2c2c2c;
+            box-shadow: 0 1px 2px black;
+        }
+
+        button:active {
+            transform: scale(0.96);
+        }
+
+        button:hover {
+            background: #3d3d3d;
+        }
+
+        .btn-primary {
+            background: #3a6ea5;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-primary:hover {
+            background: #2c5a8c;
+        }
+
+        .btn-full {
+            background: #2a4b3c;
+        }
+
+        #display {
+            width: 100%;
+            background: #030303;
+            border-radius: 24px;
+            margin-top: 20px;
+            border: 2px solid #2e2e2e;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 5px 15px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+            min-height: 130px;
+            height: 65vh;
+            display: flex;
+            align-items: center;
+            font-family: 'Courier New', 'Fira Code', monospace;
+            background: radial-gradient(circle at 20% 30%, #0a0a0a, #000000);
+        }
+
+        .scroll-container {
+            width: 100%;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+        }
+
+        .scroll-text {
+            display: inline-block;
+            white-space: nowrap;
+            padding-left: 100%;
+            animation: scrollText linear infinite;
+            font-weight: bold;
+            text-shadow: 0 0 8px currentColor;
+            letter-spacing: 2px;
+            font-size: clamp(32px, 12vw, 110px);
+        }
+
+        @keyframes scrollText {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-100%);
+            }
+        }
+
+        .led-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 30%, rgba(255,255,200,0.05) 0%, rgba(0,0,0,0) 80%);
+        }
+
+        .footer-note {
+            font-size: 0.7rem;
+            opacity: 0.5;
+            margin-top: 15px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .credits {
+            font-size: 0.65rem;
+            opacity: 0.4;
+            letter-spacing: 1px;
+            margin-top: 5px;
+            color: #888;
+        }
+
+        :fullscreen body {
+            background: black;
+            padding: 0;
+        }
+        
+        :fullscreen .led-container {
+            max-width: 100%;
+            height: 100vh;
+            border-radius: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        :fullscreen #display {
+            height: 75vh;
+        }
+        
+        :fullscreen .scroll-text {
+            font-size: clamp(48px, 15vw, 160px);
+        }
+
+        @media (max-width: 600px) {
+            .controls {
+                gap: 8px;
+            }
+            .control-item {
+                padding: 3px 10px;
+            }
+            button, select {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+            #textInput {
+                padding: 10px 14px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="led-container">
+    <div class="input-group">
+        <input type="text" id="textInput" placeholder="Digite sua mensagem..." value="✨ PAINEL LED ✨">
+    </div>
+
+    <div class="controls">
+        <div class="control-item">
+            <label>🎨 COR</label>
+            <select id="colorSelect">
+                <option value="red">🔴 Vermelho</option>
+                <option value="lime" selected>🟢 Verde Neon</option>
+                <option value="yellow">🟡 Amarelo</option>
+                <option value="cyan">🔵 Ciano</option>
+                <option value="white">⚪ Branco</option>
+                <option value="magenta">🟣 Magenta</option>
+                <option value="orange">🟠 Laranja</option>
+            </select>
+        </div>
+
+        <div class="control-item">
+            <label>🐌 VELOCIDADE</label>
+            <select id="speedSelect">
+                <option value="4">🚀 Rápida (4s)</option>
+                <option value="8">⚡ Média (8s)</option>
+                <option value="14" selected>🐢 Normal (14s)</option>
+                <option value="22">🌿 Lenta (22s)</option>
+                <option value="35">🐌 Muito Lenta</option>
+            </select>
+        </div>
+
+        <div class="control-item">
+            <button id="startBtn" class="btn-primary">▶ INICIAR</button>
+            <button id="fullscreenBtn" class="btn-full">⛶ TELA CHEIA</button>
+        </div>
+    </div>
+
+    <div id="display">
+        <div class="scroll-container">
+            <div id="scrollText" class="scroll-text">✨ PAINEL LED ✨</div>
+        </div>
+        <div class="led-glow"></div>
+    </div>
+
+    <div class="footer-note">
+        <span>💡 Digite seu texto e veja rolar</span>
+        <span>🎛️ Clique em TELA CHEIA para imersão total</span>
+        <div class="credits">Pedro CR</div>
+    </div>
+</div>
+
+<script>
+    // Elementos DOM
+    const textInput = document.getElementById('textInput');
+    const colorSelect = document.getElementById('colorSelect');
+    const speedSelect = document.getElementById('speedSelect');
+    const scrollElement = document.getElementById('scrollText');
+    const startBtn = document.getElementById('startBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const displayDiv = document.getElementById('display');
+
+    // Função para atualizar o display
+    function updateLEDDisplay() {
+        let message = textInput.value.trim();
+        
+        if (message === "") {
+            message = "⚡ LED PANEL ⚡";
+            textInput.value = message;
+        }
+        
+        const selectedColor = colorSelect.value;
+        let speedValue = parseFloat(speedSelect.value);
+        
+        if (isNaN(speedValue) || speedValue <= 0) {
+            speedValue = 14;
+        }
+        
+        scrollElement.textContent = message;
+        scrollElement.style.color = selectedColor;
+        scrollElement.style.animation = 'none';
+        void scrollElement.offsetHeight;
+        scrollElement.style.animation = `scrollText ${speedValue}s linear infinite`;
+    }
+    
+    // Função de TELA CHEIA - DEFINIDA GLOBALMENTE
+    window.toggleFullscreen = function() {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(err => {
+                console.error("Erro ao entrar em tela cheia:", err);
+                alert("Não foi possível entrar em tela cheia. Verifique as permissões do navegador.");
+            });
+        } else {
+            document.exitFullscreen().catch(err => {
+                console.error("Erro ao sair da tela cheia:", err);
+            });
+        }
+    }
+    
+    // Eventos dos botões
+    startBtn.addEventListener('click', () => {
+        updateLEDDisplay();
+        // Feedback visual
+        displayDiv.style.transition = 'box-shadow 0.1s';
+        displayDiv.style.boxShadow = 'inset 0 0 0 2px rgba(255,255,100,0.6), 0 0 15px rgba(0,255,0,0.3)';
+        setTimeout(() => {
+            displayDiv.style.boxShadow = 'inset 0 0 20px rgba(0,0,0,0.8), 0 5px 15px rgba(0,0,0,0.5)';
+        }, 200);
+    });
+    
+    // Botão tela cheia - CHAMADA CORRETA
+    fullscreenBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.toggleFullscreen();
+    });
+    
+    // Atualização automática
+    colorSelect.addEventListener('change', () => {
+        updateLEDDisplay();
+    });
+    
+    speedSelect.addEventListener('change', () => {
+        updateLEDDisplay();
+    });
+    
+    // Enter no campo de texto
+    textInput.addEventListener('keypress', (event) => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            updateLEDDisplay();
+        }
+    });
+    
+    // Duplo clique no display ativa tela cheia
+    displayDiv.addEventListener('dblclick', () => {
+        window.toggleFullscreen();
+    });
+    
+    // Tecla F11
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'F11') {
+            e.preventDefault();
+            window.toggleFullscreen();
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            updateLEDDisplay();
+        }
+    });
+    
+    // Ajuste da animação ao entrar/sair do fullscreen
+    document.addEventListener('fullscreenchange', () => {
+        const currentDuration = speedSelect.value;
+        const currentText = scrollElement.textContent;
+        const currentColor = scrollElement.style.color;
+        
+        scrollElement.style.animation = 'none';
+        setTimeout(() => {
+            void scrollElement.offsetHeight;
+            scrollElement.style.animation = `scrollText ${currentDuration}s linear infinite`;
+            scrollElement.textContent = currentText;
+            scrollElement.style.color = currentColor;
+        }, 10);
+    });
+    
+    // Inicialização
+    function init() {
+        if (!textInput.value.trim()) {
+            textInput.value = "✨ PAINEL LED ✨";
+        }
+        scrollElement.style.color = colorSelect.value;
+        scrollElement.textContent = textInput.value;
+        const initSpeed = speedSelect.value;
+        scrollElement.style.animation = `scrollText ${initSpeed}s linear infinite`;
+    }
+    
+    init();
+    
+    // Ajuste ao redimensionar
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            if (scrollElement.style.animation !== 'none') {
+                const duration = speedSelect.value;
+                const tempText = scrollElement.textContent;
+                const tempColor = scrollElement.style.color;
+                scrollElement.style.animation = 'none';
+                void scrollElement.offsetHeight;
+                scrollElement.style.animation = `scrollText ${duration}s linear infinite`;
+                scrollElement.textContent = tempText;
+                scrollElement.style.color = tempColor;
+            }
+        }, 100);
+    });
+</script>
+</body>
+</html>
